@@ -10,6 +10,7 @@
 
 ### 变更
 
+- `zed/settings.json` 镜像同步：新增 591ll（星枢无极，`https://mintel.591ll.com/ai/api/v1`，24 模型，key 存 OS keychain 不入库）、`agent_servers` 补 pi-acp、主力模型随本机改为 zai GLM 5.3 Flash；`zed/README.md` 同步
 - 拆分 AGENTS 与 CONTRIBUTING：目录结构、维护规范、提交指针移入新增的 CONTRIBUTING.md，AGENTS.md 只留角色、判据与任务单元
 - 扩充 `contexts/second-brain-init.md`：合并脱敏对话内容，新增「背景与体系」「对话流程总览」「格式规范与契约」「关键决策记录」章节，并强化命名惯例（命名规则、仓库命名模式、领域统一结构）
 - 仓库按领域一级文件夹重构：`asset-init` 更名 `second-brain-init`，归入 `quanttide-asset/contexts/`，原始对话移至 `quanttide-asset/sessions/`；未归领域内容存 `default/`
