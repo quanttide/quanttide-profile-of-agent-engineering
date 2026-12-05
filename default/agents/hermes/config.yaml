@@ -1,6 +1,7 @@
 model:
-  default: mimo-v2.6-flash
-  provider: xiaomi-token-plan
+  default: deepseek-flash
+  provider: deepseek
+  base_url: https://api.deepseek.com
 agent:
   max_turns: 150
 display:
@@ -30,6 +31,26 @@ onboarding:
   seen:
     tool_progress_prompt: true
     busy_input_prompt: true
-_config_version: 33
+_config_version: 52
 session_reset:
   mode: none
+platforms:
+  yuanbao:
+    enabled: false
+telemetry:
+  shared_metrics:
+    enabled: false
+    send: false
+    offer_version: 2
+wake_word:
+  enabled: true
+browser:
+  use_real_profile: true
+plugins:
+  enabled:
+    - herdr-agent-state
+  disabled:
+    - qtfounder-report
+    - qtprofile-context
+gateway:
+  multiplex_profiles: true

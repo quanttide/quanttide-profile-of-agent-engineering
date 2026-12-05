@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- hermes 默认模型改 deepseek / deepseek-flash（原 xiaomi-token-plan / mimo-v2.6-flash）：live config.yaml、镜像 config.yaml、model-setup.md 同步；pi 默认模型同步改 deepseek / deepseek-flash
+
 - 移除 591ll provider：zed 镜像 settings.json 与 README 同步 live（live 侧 pi models.json/auth.json、Zed keychain 项已删）
 
 ## Unreleased

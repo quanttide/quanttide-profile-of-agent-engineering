@@ -12,13 +12,14 @@
 
 ```yaml
 model:
-  provider: xiaomi-token-plan
-  default: mimo-v2.6-flash
+  provider: deepseek
+  default: deepseek-flash
+  base_url: https://api.deepseek.com
   # base_url: 仅自定义 OpenAI 兼容端点需要；内置 provider 有默认值
 ```
 
 - `provider` 用内置 provider id；常见别名会被归一化（`glm` / `z.ai` → `zai`，`mimo` → `xiaomi`，`kimi` / `moonshot` → `kimi-coding`）
-- 当前默认：`xiaomi-token-plan` / `mimo-v2.6-flash`（MiMo 2.6 Flash，Token Plan 套餐）
+- 当前默认：`deepseek` / `deepseek-flash`（DeepSeek V4.1 Flash，读 `DEEPSEEK_API_KEY`）
 - MiMo 按计费方式分开配置：内置 `xiaomi` 走按量付费 API（`XIAOMI_API_KEY`，`sk-` 前缀），用户插件 `xiaomi-token-plan` 走套餐（`XIAOMI_TOKEN_PLAN_API_KEY`，`tp-` 前缀），两者并存
 
 ## 常用 provider
