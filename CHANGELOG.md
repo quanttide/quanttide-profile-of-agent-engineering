@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## [Unreleased]
+
+- 移除 591ll provider：zed 镜像 settings.json 与 README 同步 live（live 侧 pi models.json/auth.json、Zed keychain 项已删）
+
 ## Unreleased
 
 ### 新增
