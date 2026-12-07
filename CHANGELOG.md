@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- 恢复 591ll（星枢无极）provider：base `https://mintel.591ll.com/ai/api/v1`，按线上 26 模型重建（补 xsbd/glm-5.3、glm-5.3-b、minimax-m4，剔除已下线的 kimi-k3.1-pro-highspeed）；live 侧 pi models.json/auth.json、Zed settings.json + keychain 同步恢复
+
 - hermes 默认模型改 deepseek / deepseek-flash（原 xiaomi-token-plan / mimo-v2.6-flash）：live config.yaml、镜像 config.yaml、model-setup.md 同步；pi 默认模型同步改 deepseek / deepseek-flash
 
 - 移除 591ll provider：zed 镜像 settings.json 与 README 同步 live（live 侧 pi models.json/auth.json、Zed keychain 项已删）
