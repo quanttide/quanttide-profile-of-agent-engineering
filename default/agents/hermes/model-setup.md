@@ -43,3 +43,11 @@ MiMo Token Plan 不再用内置 `xiaomi` 加 `base_url` 覆盖，而是配置为
 ## 模型列表来源
 
 Hermes 不静态维护模型清单：选择器拉 provider 的 `/v1/models`，结果在 `provider_models_cache.json` 缓存 1 小时，新模型上线后刷新即可出现。live 拉取失败时回退到 `hermes_cli/models.py` 的静态兜底表，那部分要等 Hermes 发版。
+
+## 591ll 星枢无极（用户 provider 插件）
+
+`591ll` 是多厂商聚合端点（DeepSeek、GLM、Kimi、Qwen、MiniMax、Doubao 共 26 个模型），配置为独立用户插件 `~/.hermes/plugins/model-providers/xingshu/`：`base_url: https://mintel.591ll.com/ai/api/v1`，密钥环境变量 `XINGSHU_591LL_API_KEY`（`lx-` 前缀）。未设为默认，用时显式指定：
+
+```bash
+hermes --provider 591ll -m deepseek-v4-pro
+```
