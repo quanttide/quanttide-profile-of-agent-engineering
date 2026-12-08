@@ -1,9 +1,9 @@
 {
   "title": "连接量潮数据",
-  "title_en": "Connect to QuantTide Data Cloud",
-  "description": "填写量潮数据的访问令牌，用于列出与执行数据处理蓝图。凭证只保存在本机 ~/.workbuddy 目录，不会上传云端。",
-  "description_en": "Paste your QuantTide Data Cloud access token to list and run processing blueprints. The token is stored locally under ~/.workbuddy and never uploaded.",
-  "docUrl": "https://<帮助文档地址>",
+  "title_en": "Connect to QuantTide Data",
+  "description": "登录量潮云账号，在账号中心的「访问令牌」页建一个长期令牌，粘贴到这里。令牌与量潮课堂用的是同一套账号，撤销即时生效；凭证只保存在本机 ~/.workbuddy 目录，不会上传云端。",
+  "description_en": "Sign in to your QuantTide Cloud account, create a long-lived token under Access Tokens, and paste it here. The token is stored locally under ~/.workbuddy and never uploaded.",
+  "docUrl": "https://lite.auth.cloud.quanttide.com/",
   "docLabel": "如何获取访问令牌？",
   "docLabel_en": "How to get an access token?",
   "fields": [
@@ -13,9 +13,9 @@
       "label_en": "Access token",
       "type": "password",
       "required": true,
-      "placeholder": "在量潮数据控制台申请后粘贴",
-      "placeholder_en": "Request a token from the QuantTide Data Cloud console",
-      "description": "以 Authorization: Bearer 形式提交。执行流水线会以该令牌对应的账号身份计费与记作业。"
+      "placeholder": "qtpat_ 开头的长期令牌",
+      "placeholder_en": "Long-lived token starting with qtpat_",
+      "description": "以 Authorization: Bearer 形式提交。登录账号中心后点「访问令牌」建令牌，明文只显示一次。作业归属与计费主体按令牌持有者记，不由请求参数决定。"
     }
   ]
 }

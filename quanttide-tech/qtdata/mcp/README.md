@@ -18,15 +18,24 @@ qtdata 接入 WorkBuddy 的连接器资产包，按开放平台 MCP + `token` �
 
 ## 认证
 
-`auth_mode` 取 `token`：公开上线的前提。provider 自身九条路由没有鉴权，`run_blueprint` 会在服务端按 `PIPELINE_INPUT_DIR` / `PIPELINE_WORK_ROOT` 执行 `bash:` / `python:` 资源——所以鉴权必须由前置的 MCP Server 承担：校验令牌、把令牌对应的账号带进 `customer_id` 与作业记录，未带令牌直接拒。
+`auth_mode` 取 `token`：公开上线的前提。签发方是 qtcloud-auth，与量潮课堂同一套账号，不独立签发——客户身份本来就在 auth 的账号表里，独立签发会让同一个人在两个连接器里是两个身份，作业归属、计费主体、撤销面各一套。
 
-令牌由谁签发尚未定。量潮课堂那侧已有 qtcloud-auth 签发的账号令牌，量潮数据若并入同一套账号体系，此处填同一签发方的令牌即可；若独立签发，`token-schema.json` 的 `docUrl` 指向自己的申请页。
+长期令牌（PAT）已上线（provider v0.1.0-beta.4），带 `qtpat_` 前缀，经网关 `https://api.quanttide.com/qtcloud-auth` 可达：
+
+| 接口 | 作用 |
+|:--|:--|
+| `POST /tokens` | 建令牌，body `{"name","expires_in_days"}`，明文只返回一次 |
+| `GET /tokens` | 列本人令牌，无明文、无哈希 |
+| `DELETE /tokens/{id}` | 撤销，即时生效（每次校验查库，不靠过期） |
+
+申请入口是账号中心的「访问令牌」页，即 `https://lite.auth.cloud.quanttide.com/tokens`。该页深链直开会 404（CDN 没配 404 回落，全站已知问题），所以 `token-schema.json` 的 `docUrl` 指根域，文案写「登录后点『访问令牌』」。
+
+provider 侧至今无鉴权：九条路由全裸，`customer_id` 只是请求体字段，只校验非空（`internal/api/handler.go:66`、`:80`）。所以「用令牌账号覆盖 `customer_id`」这条必须落在前置的 MCP Server 上，不能指望 provider。
 
 ## 提交前待补
 
-- **MCP Server**：provider 是普通 HTTP JSON 接口，不是 MCP。需要一个在它前面的 MCP Server，把上表工具映射成 MCP 工具、校验令牌，部署到 HTTPS 主机；
-- **令牌签发**：确定签发方（并入 qtcloud-auth 或独立），`token-schema.json` 的 `docUrl` 随之落地；
-- **主机地址**：`mcp.json` 的 `url` 与 `token-schema.json` 的 `docUrl` 都是占位，部署后填实际地址（远程 MCP 必须 HTTPS）；
+- **MCP Server**：provider 是普通 HTTP JSON 接口，不是 MCP。需要一个在它前面的 MCP Server，把上表工具映射成 MCP 工具、校验令牌、以令牌持有者覆盖 `customer_id`，部署到 HTTPS 主机；
+- **主机地址**：`mcp.json` 的 `url` 是占位，部署后填实际地址（远程 MCP 必须 HTTPS）；
 - **图标**：现为占位图，换成正式标识；
 - **版本字段**：`version` 与 `minWorkbuddyVersion` 未填，定稿时补。
 
