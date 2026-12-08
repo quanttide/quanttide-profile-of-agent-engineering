@@ -18,7 +18,7 @@ qtclass 接入 WorkBuddy 的连接器资产包，按开放平台 MCP + `token` �
 
 公开上架前必须补真正的校验，落点二选一：qtclass provider 加中间件调 qtcloud-auth 的 `/userinfo`，或由前置 MCP Server 校验后再转发。当前只有 MCP Server 在建，按后者写。
 
-`learner_id` 由请求参数指定，不从令牌推导——谁被记住只看这个字段。
+`learner_id` 由请求参数指定，不从令牌推导——谁被记住只看这个字段。但归属能对出来：学员记录的 `user_id` 就是 auth 的 `sub`，所以 MCP Server 可以按「`learner.user_id` == 令牌 `sub`」核实这条学员是本人的，不接受请求体裸传一个别人的 `learner_id`。
 
 回写单位是学员 × 任务。旧版按 `criterion_id` 记账、带标准白名单与幂等处理的 `CompletionProxy` 仍在代码里，但路由已切走（`cmd/server/main.go` 里 `_ = completionProxy`），实际生效的是学习云的 Completion 契约：`learner_id` + `task_id` + `status`，既不查重也不做标准校验。所以 SKILL 按当前生效的契约写，不按旧代理写。
 
@@ -26,7 +26,7 @@ qtclass 接入 WorkBuddy 的连接器资产包，按开放平台 MCP + `token` �
 
 ## 提交前待补
 
-- **MCP Server**：provider 是普通 HTTP JSON 接口，不是 MCP。需要一个在它前面的 MCP Server，把上表工具映射成 MCP 工具、调 `/userinfo` 校验令牌，部署到 HTTPS 主机；
+- **MCP Server**：provider 是普通 HTTP JSON 接口，不是 MCP。需要一个在它前面的 MCP Server，把上表工具映射成 MCP 工具、每请求调一次 `/userinfo` 校验令牌（不缓存），并把 `learner_id` 按「`learner.user_id` == 令牌 `sub`」核实后覆盖，部署到 HTTPS 主机；
 - **主机地址**：`mcp.json` 的 `url` 是占位，部署后填实际地址（远程 MCP 必须 HTTPS）；
 - **图标**：现为占位图，换成正式标识；
 - **重复回写**：学习云不查重，同人同任务再提一条就多一条记录。要幂等得在 MCP Server 侧做（先查再改），provider 不管；
