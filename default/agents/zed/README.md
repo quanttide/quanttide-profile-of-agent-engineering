@@ -9,7 +9,7 @@
 
 | 文件 | 目标路径 | 说明 |
 |---|---|---|
-| `settings.json` | `~/.config/zed/settings.json` | 主配置 — 模型接入（z.ai GLM + DeepSeek + MiMo API / Token Plan + Kimi + StepFun + 591ll 星枢无极）、Agent 工具权限、UI 主题字号 |
+| `settings.json` | `~/.config/zed/settings.json` | 主配置 — 模型接入（z.ai GLM + DeepSeek + MiMo API / Token Plan + Kimi + StepFun + 591ll 星枢无极 + MiniMax）、Agent 工具权限、UI 主题字号 |
 | `zai-setup.md` | — | z.ai（GLM 5.3 系列）接入配置方法 |
 | `deepseek-setup.md` | — | DeepSeek（V4.1 Flash 等，原生 provider）接入配置方法 |
 | `mimo-setup.md` | — | 小米 MiMo 接入配置方法 |

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- zed 新增 MiniMax 官方 provider（`https://api.minimaxi.com/v1`，3 个可用模型 MiniMax-M4 / M3.1-Flash / M3，其余旧型号端点已下线）；pi 侧同名能力以 `minimax-official` 独立 provider 配置
+
 - hermes 新增 591ll 用户 provider 插件（`~/.hermes/plugins/model-providers/xingshu/`，base `https://mintel.591ll.com/ai/api/v1`，密钥环境变量 `XINGSHU_591LL_API_KEY`）；`hermes --provider 591ll -m deepseek-v4-pro` 实测通过，默认模型仍为 deepseek-flash
 
 - 恢复 591ll（星枢无极）provider：base `https://mintel.591ll.com/ai/api/v1`，按线上 26 模型重建（补 xsbd/glm-5.3、glm-5.3-b、minimax-m4，剔除已下线的 kimi-k3.1-pro-highspeed）；live 侧 pi models.json/auth.json、Zed settings.json + keychain 同步恢复
