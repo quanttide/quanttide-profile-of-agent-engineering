@@ -8,7 +8,7 @@ qtdata 接入 WorkBuddy 的连接器资产包，按开放平台 MCP + `token` �
 | `mcp.json` | 远程 MCP 连接参数，`Authorization: Bearer ${QTDATA_TOKEN}` 注入 |
 | `token-schema.json` | 用户填令牌的表单 |
 | `icon.svg` | 图标（占位，替换为正式标识） |
-| `skills/qtdata-pipeline/SKILL.md` | 教 Agent 认蓝图、交输入、看作业，含五条硬规则 |
+| `skills/qtdata-pipeline/SKILL.md` | 教 Agent 认蓝图、交输入、看作业，含六条硬规则 |
 
 ## 名字与后端
 
