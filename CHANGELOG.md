@@ -10,6 +10,8 @@
 
 - 两个连接器补账号标识口径（按 qtcloud-auth 回函）：能当标识的只有 `sub`，`username`/`email`/`phone`/`nickname` 均可变，`/userinfo` 的 `updated_at` 实为创建时间；`sub` 是「谁在操作」、`customer_id` 是「为谁干活」，qtdata 侧按「请求带 customer_id + MCP Server 查代表权授权表」写，不裸信请求体；qtclass 侧按 `learner.user_id` == `sub` 核实学员归属；PAT `scope` 只保留 `pat` 一个值，越权判定归 MCP Server，撤销每请求校验不缓存
 
+- 按 qtcloud-auth 回函补齐三处：撤销/过期分 `invalid_token`、`token_revoked`、`token_expired` 三码，`expires_in_days` 不传或 0 为不过期、上限 3650 天，`role` 只有 `admin`/空、不建客户维度（员工认定与客户代表权都放 qtdata 授权表，不加 `role=staff`）；qtclass 侧注明 `learner.user_id` 当前由客户端自报、核对只算卫生习惯而非安全边界
+
 - hermes 接入 MiniMax 官方（内置 `minimax-cn`，端点 `https://api.minimaxi.com/anthropic`，密钥环境变量 `MINIMAX_CN_API_KEY`）；`hermes --provider minimax-cn -m MiniMax-M4` 实测通过，默认模型不变
 
 - zed 新增 MiniMax 官方 provider（`https://api.minimaxi.com/v1`，3 个可用模型 MiniMax-M4 / M3.1-Flash / M3，其余旧型号端点已下线）；pi 侧同名能力以 `minimax-official` 独立 provider 配置

@@ -18,7 +18,7 @@ qtclass 接入 WorkBuddy 的连接器资产包，按开放平台 MCP + `token` �
 
 公开上架前必须补真正的校验，落点二选一：qtclass provider 加中间件调 qtcloud-auth 的 `/userinfo`，或由前置 MCP Server 校验后再转发。当前只有 MCP Server 在建，按后者写。
 
-`learner_id` 由请求参数指定，不从令牌推导——谁被记住只看这个字段。但归属能对出来：学员记录的 `user_id` 就是 auth 的 `sub`，所以 MCP Server 可以按「`learner.user_id` == 令牌 `sub`」核实这条学员是本人的，不接受请求体裸传一个别人的 `learner_id`。
+`learner_id` 由请求参数指定，不从令牌推导——谁被记住只看这个字段。归属能对但不可靠：学员记录的 `user_id` 应当等于 auth 的 `sub`（客户端建学员时从 JWT 取 `sub` 写入），可 MCP Server 据此核对；但 `user_id` 在 toolkit 里只是可选字段，学习云不解释它、provider 也不校验，**当前归属由客户端自报**，所以这层核对只能当卫生习惯，不能当安全边界，待 provider 侧鉴权落地才对硬。
 
 回写单位是学员 × 任务。旧版按 `criterion_id` 记账、带标准白名单与幂等处理的 `CompletionProxy` 仍在代码里，但路由已切走（`cmd/server/main.go` 里 `_ = completionProxy`），实际生效的是学习云的 Completion 契约：`learner_id` + `task_id` + `status`，既不查重也不做标准校验。所以 SKILL 按当前生效的契约写，不按旧代理写。
 

@@ -37,6 +37,6 @@ description: 在量潮课堂查课程与播放器数据、看排期与任务、�
 - 回写单位是学员 × 任务，没有 `criterion_id` 参数。播放器契约的 `criteria` 只用来说明验收口径；服务端也不做标准白名单，传了 `criterion_id` 会被忽略。
 - 上游不查重：同一个人同一个任务重复 `POST /completions` 会堆出多条记录。提交前先 `list_completions` 看有没有，有就改状态。
 - `status` 只能是 `completed` / `not_completed`，其他值上游返回 400。缺 `learner_id` 报 `learner_id is required`，缺 `task_id` 报 `task_id is required`。
-- 学员与令牌的关系：服务端不校验令牌、也不推导 `learner_id`，但两者能对：学员记录的 `user_id` 就是账号的 `sub`。所以填 `learner_id` 前先 `list_learners` 找到 `user_id` 与本人一致的那条；对不上就问，不要改别人的档案。
+- 学员与令牌的关系：服务端不校验令牌、也不推导 `learner_id`。学员记录的 `user_id` 按设计应等于账号的 `sub`，所以填 `learner_id` 前先用 `list_learners` 找到 `user_id` 与本人一致的那条；对不上就问。但当前 `user_id` 是客户端自报的，这层核对只是习惯不是保险，别把“令牌会拦住我”当前提。
 - `/progress` 与 `/proposals` 两个上游端点已在学习云重构中移除，当前是死链，不要调用，也不要向用户承诺进度上报与立项。
 - 播放器里的过程判定（每步提示、分支选择）在客户端本地消费，不产生记录；只有任务完成才回写。

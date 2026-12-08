@@ -15,7 +15,7 @@
       "required": true,
       "placeholder": "qtpat_ 开头的长期令牌",
       "placeholder_en": "Long-lived token starting with qtpat_",
-      "description": "以 Authorization: Bearer 形式提交。登录账号中心后点「访问令牌」建令牌，明文只显示一次。学员归属由 learner_id 参数指定，不由令牌决定。"
+      "description": "以 Authorization: Bearer 形式提交。登录账号中心后点「访问令牌」建令牌，明文只显示一次；长期有效（最长 3650 天），可随时在账号中心撤销。学员归属由 learner_id 参数指定，不由令牌决定。"
     }
   ]
 }

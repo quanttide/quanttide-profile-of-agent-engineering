@@ -24,7 +24,7 @@ qtdata 接入 WorkBuddy 的连接器资产包，按开放平台 MCP + `token` �
 
 | 接口 | 作用 |
 |:--|:--|
-| `POST /tokens` | 建令牌，body `{"name","expires_in_days"}`，明文只返回一次 |
+| `POST /tokens` | 建令牌，body `{"name","expires_in_days"}`，明文只返回一次；`expires_in_days` 不传或传 0 = 不过期，上限 3650 天（超了 400） |
 | `GET /tokens` | 列本人令牌，无明文、无哈希 |
 | `DELETE /tokens/{id}` | 撤销，即时生效（每次校验查库，不靠过期） |
 
@@ -39,6 +39,17 @@ provider 侧至今无鉴权：九条路由全裸，`customer_id` 只是请求体
 `sub` 是「谁在操作」，`customer_id` 是「为谁干活」，两者不等价：auth 里没有客户实体，一个人替三家客户做事时 `sub` 顶不了 `customer_id`。本包的口径是：请求里仍带 `customer_id`，MCP Server 用 qtdata 侧的「`sub` 可代表哪些客户」授权表校验代表权，**不裸信请求体**；作业记录目前没有发起人字段，审计由 MCP Server 写日志承担。
 
 PAT 的 `scope` 只有 `pat` 一个值，含义是「长期令牌而非网页登录态」，不按连接器细分；越权判定是业务语义，归 MCP Server，不往 auth 搬。撤销不缓存：MCP Server 每请求都校验，不设短缓存。
+
+校验失败分三种，提示不能合并：
+
+| HTTP | `error` | 含义 | MCP Server 该怎么答 |
+|:--|:--|:--|:--|
+| 401 | `invalid_token` | 不存在 / 格式不对 | 令牌无效，去账号中心重建 |
+| 401 | `token_revoked` | 查到且已撤销 | 令牌已被撤销，重建 |
+| 401 | `token_expired` | 查到且已过期 | 令牌过期，重建 |
+| 403 | — | 令牌有效但无权代表这个客户 | 由 MCP Server 自己回，auth 不管这层 |
+
+员工与外部客户不在 auth 区分：`/userinfo` 的 `role` 只会是 `admin`（运维管理员）或空，不建「客户」这个维度。员工的认定与客户代表权一起放 qtdata 侧的授权表，不在 auth 加 `role=staff`——那是第二份名单，人工量一样。
 
 ## 提交前待补
 
