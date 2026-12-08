@@ -1,0 +1,21 @@
+{
+  "title": "连接量潮数据",
+  "title_en": "Connect to QuantTide Data Cloud",
+  "description": "填写量潮数据的访问令牌，用于列出与执行数据处理蓝图。凭证只保存在本机 ~/.workbuddy 目录，不会上传云端。",
+  "description_en": "Paste your QuantTide Data Cloud access token to list and run processing blueprints. The token is stored locally under ~/.workbuddy and never uploaded.",
+  "docUrl": "https://<帮助文档地址>",
+  "docLabel": "如何获取访问令牌？",
+  "docLabel_en": "How to get an access token?",
+  "fields": [
+    {
+      "key": "QTDATA_TOKEN",
+      "label": "访问令牌",
+      "label_en": "Access token",
+      "type": "password",
+      "required": true,
+      "placeholder": "在量潮数据控制台申请后粘贴",
+      "placeholder_en": "Request a token from the QuantTide Data Cloud console",
+      "description": "以 Authorization: Bearer 形式提交。执行流水线会以该令牌对应的账号身份计费与记作业。"
+    }
+  ]
+}

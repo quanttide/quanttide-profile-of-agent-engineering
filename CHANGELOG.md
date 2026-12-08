@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- 新增 `quanttide-tech/qtdata/mcp/`、`quanttide-tech/qtclass/mcp/`：两个产品接入 WorkBuddy 的连接器资产包（connector-meta.json、mcp.json、token-schema.json、icon.svg、skills/*/SKILL.md、README），工具清单按各自 provider 的实际路由写，按公开上线走 token 认证，鉴权落在待建的 MCP Server 上
+
 - hermes 接入 MiniMax 官方（内置 `minimax-cn`，端点 `https://api.minimaxi.com/anthropic`，密钥环境变量 `MINIMAX_CN_API_KEY`）；`hermes --provider minimax-cn -m MiniMax-M4` 实测通过，默认模型不变
 
 - zed 新增 MiniMax 官方 provider（`https://api.minimaxi.com/v1`，3 个可用模型 MiniMax-M4 / M3.1-Flash / M3，其余旧型号端点已下线）；pi 侧同名能力以 `minimax-official` 独立 provider 配置

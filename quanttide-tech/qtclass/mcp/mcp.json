@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "qtclass": {
+      "type": "streamableHttp",
+      "url": "https://<待部署主机>/qtclass/mcp",
+      "headers": {
+        "Authorization": "Bearer ${QTCLASS_TOKEN}"
+      },
+      "timeout": 60000
+    }
+  }
+}

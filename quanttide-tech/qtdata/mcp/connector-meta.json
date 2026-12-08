@@ -1,0 +1,22 @@
+{
+  "id": "qtdata",
+  "source": "qtdata",
+  "name_zh": "量潮数据",
+  "name_en": "QuantTide Data",
+  "type": "mcp",
+  "auth_mode": "token",
+  "description_zh": "调用量潮数据的数据处理能力：列出可用蓝图，按蓝图执行处理流水线，收发文件，查询历史作业。",
+  "description_en": "Use QuantTide Data Cloud: list blueprints, run a blueprint pipeline, send or receive files, and inspect processing job history.",
+  "examples_zh": [
+    "现在有哪些数据处理蓝图可以用",
+    "用刚才列出的蓝图处理这个文件：/inbox/合同.pdf，客户编号 acme",
+    "刚才那次处理作业跑到哪一步了",
+    "把这份报表发到远端，给我一个链接"
+  ],
+  "examples_en": [
+    "Which data processing blueprints are available now?",
+    "Run the blueprint you listed on /inbox/contracts.pdf for customer acme",
+    "How far did the last processing job get?",
+    "Send this report to remote storage and give me the link"
+  ]
+}

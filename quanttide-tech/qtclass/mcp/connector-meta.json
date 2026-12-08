@@ -1,0 +1,22 @@
+{
+  "id": "qtclass",
+  "source": "qtclass",
+  "name_zh": "量潮课堂",
+  "name_en": "QuantTide Class",
+  "type": "mcp",
+  "auth_mode": "token",
+  "description_zh": "在量潮课堂查课程与播放器数据、查看任务与排期、按验收标准回写完成情况，逐条记进学习档案。",
+  "description_en": "Open QuantTide Class courses and player data, list tasks and schedules, and record course completions per acceptance criterion.",
+  "examples_zh": [
+    "量潮课堂现在有哪些课可以学",
+    "打开生产实习的播放器数据，看看第一节要做什么",
+    "把 cri-vibe-lesson1-zed 这条标准标记为已完成",
+    "我这周的学习任务还有哪些没交"
+  ],
+  "examples_en": [
+    "Which courses are open on QuantTide Class?",
+    "Open the player data for 生产实习 and show me what lesson one needs",
+    "Mark criterion cri-vibe-lesson1-zed as completed",
+    "Which of this week's learning tasks are still open?"
+  ]
+}

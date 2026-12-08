@@ -1,0 +1,21 @@
+{
+  "title": "连接量潮课堂",
+  "title_en": "Connect to QuantTide Class",
+  "description": "填写量潮课堂账号的访问令牌，用于查看课程与回写学习完成记录。凭证只保存在本机 ~/.workbuddy 目录，不会上传云端；令牌由量潮课堂账号体系签发。",
+  "description_en": "Paste your QuantTide Class access token to open courses and record completions. The token is stored locally under ~/.workbuddy and never uploaded.",
+  "docUrl": "https://<帮助文档地址>",
+  "docLabel": "如何获取访问令牌？",
+  "docLabel_en": "How to get an access token?",
+  "fields": [
+    {
+      "key": "QTCLASS_TOKEN",
+      "label": "访问令牌",
+      "label_en": "Access token",
+      "type": "password",
+      "required": true,
+      "placeholder": "登录量潮课堂后复制账号令牌",
+      "placeholder_en": "Sign in to QuantTide Class and copy your account token",
+      "description": "以 Authorization: Bearer 形式提交。完成记录按令牌对应的学员身份记账，令牌里是谁就记到谁名下。"
+    }
+  ]
+}
