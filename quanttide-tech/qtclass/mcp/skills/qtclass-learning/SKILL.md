@@ -1,11 +1,11 @@
 ---
 name: qtclass-learning
-description: 在量潮课堂查课程与播放器数据、查看任务与排期、按验收标准回写完成情况。触发场景：用户提到量潮课堂、课程、课时、播放器、学习任务、排期、验收标准、完成回写。
+description: 在量潮课堂查课程与播放器数据、看排期与任务、把做过的任务回写进学习档案。触发场景：用户提到量潮课堂、课程、课时、播放器、排期、任务、学员、完成记录。
 ---
 
 # 量潮课堂 · 课程与学习记录
 
-量潮课堂服务端把课程云的内容聚合成播放器契约下发，把学习云的记账接口透传上来。一条学习记录的产生路径只有一条：**看契约拿到标准 ID → 学员达成 → 回写一条完成记录**。标准（criterion）的定义面在课程云，学习云只按 `criterion_id` 记账，两边不建映射。
+量潮课堂把两边的内容聚在一处：课程云出课程与播放器契约（教什么），学习云出排期、任务与完成记录（学了什么）。一条学习记录的单位是 **学员 × 任务**，没有验收标准字段——播放器契约里的 `criteria` 是课程云的验收口径，用来判断这一步算不算做完，不是回写参数。
 
 ## 工具总览
 
@@ -14,26 +14,29 @@ description: 在量潮课堂查课程与播放器数据、查看任务与排期�
 | `list_courses` | 课程目录 | `GET /courses` | `courses[].id / name / desc / status` |
 | `get_course_player` | 指定课程的播放器数据 | `GET /courses/{id}/player` | `pathSteps`、`segments`、每段 `criteria` |
 | `get_default_player` | 首个已发布课程的播放器数据 | `GET /player-data` | 同上 |
-| `list_tasks` / `get_task` | 学习任务 | `GET /tasks`、`GET /tasks/{id}` | 任务记录 |
-| `create_task` | 建任务 | `POST /tasks` | 任务记录 |
-| `list_schedules` / `get_schedule` | 排期 | `GET /schedules`、`GET /schedules/{id}` | 排期记录 |
-| `list_learners` / `get_learner` | 学员 | `GET /learners`、`GET /learners/{id}` | 学员记录 |
-| `submit_completion` | 回写一条完成记录 | `POST /completions` | 含服务端派发的记录 `id` |
-| `update_completion` | 改一条完成记录 | `PUT /completions/{id}` | 更新后的记录 |
+| `list_schedules` / `get_schedule` | 排期（一次带回 `tasks`） | `GET /schedules`、`GET /schedules/{id}` | `id`、`title`、`tasks[]` |
+| `list_tasks` / `get_task` | 任务 | `GET /tasks`、`GET /tasks/{id}` | `id`、`title`、`description` |
+| `list_learners` / `get_learner` | 学员 | `GET /learners`、`GET /learners/{id}` | `user_id`、`schedule_id` |
+| `list_completions` / `get_completion` | 完成记录 | `GET /completions`、`GET /completions/{id}` | `learner_id`、`task_id`、`status` |
+| `submit_completion` | 建一条完成记录 | `POST /completions` | 含上游派发的记录 `id` |
+| `update_completion` | 改状态 | `PUT /completions/{id}` | 更新后的记录 |
+
+写过的任务要改状态用 `update_completion`，不要再 `submit_completion` 一次。
 
 ## 推荐工作流
 
 1. `status` 为 `open` 的课才可学，`locked` 对应课程侧未发布，不要当成故障。
-2. 打开播放器数据后，按 `pathSteps` 顺序讲给学员；每个片段带 `caption`（该步要做什么）与 `chapter`（所属课时）。
-3. 回写前先从该片段的 `criteria` 数组取标准 ID —— 数组里是场景级与课时级标准合并去重后的结果，取哪一条由用户说要达成的那条定。
-4. 调 `submit_completion`，只传 `criterion_id` 与 `status`（`completed` / `not_completed`）。一组标准达成时逐条提交，不要合并成一次。
-5. 回写成功后把返回的记录 ID 复述给用户。
+2. 打开播放器数据后按 `pathSteps` 顺序讲给学员；每段带 `caption`（这步要做什么）与 `chapter`（所属课时）。
+3. 要回写时先 `get_schedule` 拿到该排期下的 `tasks`，确认用户说的是哪个任务；任务标题相近时把候选列出来让用户指。
+4. 确认学员：`list_learners` 里按 `user_id` 对，拿不准就问，不要猜。
+5. 回写调 `submit_completion`，传 `learner_id` 与 `task_id`，**`status` 必须显式传 `completed`** —— 省略时上游默认 `not_completed`。
+6. 回写成功后把记录 `id` 复述给用户。
 
 ## 硬规则
 
-- `criterion_id` 只能取自播放器契约下发过的 `criteria` 列表。服务端有白名单，伪造的 ID 返回 400 `unknown criterion_id`；遇到这个错不要换个 ID 重试，先回去 `get_course_player` 核对。
-- 学员身份由令牌决定，`learner_id` 不要自己填也不要问用户要。令牌里是谁，记录就记到谁名下。
-- 回写是幂等的：同一学员同一标准重复提交只翻状态、不堆新记录。所以「再提交一次」是安全的，「改状态」用 `update_completion`。
-- 写操作必须带令牌，缺令牌返回 401。只读契约（课程、播放器）可以不认证，但不要因为读得通就认为写也能通。
+- 回写单位是学员 × 任务，没有 `criterion_id` 参数。播放器契约的 `criteria` 只用来说明验收口径；服务端也不做标准白名单，传了 `criterion_id` 会被忽略。
+- 上游不查重：同一个人同一个任务重复 `POST /completions` 会堆出多条记录。提交前先 `list_completions` 看有没有，有就改状态。
+- `status` 只能是 `completed` / `not_completed`，其他值上游返回 400。缺 `learner_id` 报 `learner_id is required`，缺 `task_id` 报 `task_id is required`。
+- 学员与令牌无关：服务端不校验令牌，也不从令牌推导 `learner_id`。谁被记住只看这个参数，所以核对错了就是把别人的档案写花。
 - `/progress` 与 `/proposals` 两个上游端点已在学习云重构中移除，当前是死链，不要调用，也不要向用户承诺进度上报与立项。
-- 播放器里的过程判定（每步提示、分支选择）在客户端本地消费，不产生记录；只有验收标准达成才回写。
+- 播放器里的过程判定（每步提示、分支选择）在客户端本地消费，不产生记录；只有任务完成才回写。

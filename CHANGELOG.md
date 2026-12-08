@@ -6,6 +6,8 @@
 
 - qtdata 连接器认证口径落定：令牌由 qtcloud-auth 签发（与量潮课堂同一套账号，不独立签发），PAT `qtpat_` 已上线（provider v0.1.0-beta.4，`POST/GET /tokens`、`DELETE /tokens/{id}` 撤销即时生效）；`token-schema.json` 的 docUrl 指账号中心根域（深链 `/tokens` 直开 404），README 记明 `customer_id` 须由前置 MCP Server 按令牌覆盖
 
+- qtclass 连接器按代码现状纠正：回写单位是学员 × 任务（`learner_id` + `task_id` + `status`），不是 `criterion_id`——按标准记账带白名单与幂等的旧 CompletionProxy 路由已切走（`main.go` 里 `_ = completionProxy`），SKILL 与 connector-meta 按生效契约重写；`docUrl` 落账号中心根域；README 记明 qtclass 与学习云两侧都不校验令牌、未带令牌也不拒，鉴权与去重待前置 MCP Server
+
 - hermes 接入 MiniMax 官方（内置 `minimax-cn`，端点 `https://api.minimaxi.com/anthropic`，密钥环境变量 `MINIMAX_CN_API_KEY`）；`hermes --provider minimax-cn -m MiniMax-M4` 实测通过，默认模型不变
 
 - zed 新增 MiniMax 官方 provider（`https://api.minimaxi.com/v1`，3 个可用模型 MiniMax-M4 / M3.1-Flash / M3，其余旧型号端点已下线）；pi 侧同名能力以 `minimax-official` 独立 provider 配置

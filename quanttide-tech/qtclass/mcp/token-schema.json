@@ -1,9 +1,9 @@
 {
   "title": "连接量潮课堂",
   "title_en": "Connect to QuantTide Class",
-  "description": "填写量潮课堂账号的访问令牌，用于查看课程与回写学习完成记录。凭证只保存在本机 ~/.workbuddy 目录，不会上传云端；令牌由量潮课堂账号体系签发。",
-  "description_en": "Paste your QuantTide Class access token to open courses and record completions. The token is stored locally under ~/.workbuddy and never uploaded.",
-  "docUrl": "https://<帮助文档地址>",
+  "description": "登录量潮云账号，在账号中心的「访问令牌」页建一个长期令牌，粘贴到这里。令牌与量潮数据用的是同一套账号，撤销即时生效；凭证只保存在本机 ~/.workbuddy 目录，不会上传云端。",
+  "description_en": "Sign in to your QuantTide Cloud account, create a long-lived token under Access Tokens, and paste it here. The token is stored locally under ~/.workbuddy and never uploaded.",
+  "docUrl": "https://lite.auth.cloud.quanttide.com/",
   "docLabel": "如何获取访问令牌？",
   "docLabel_en": "How to get an access token?",
   "fields": [
@@ -13,9 +13,9 @@
       "label_en": "Access token",
       "type": "password",
       "required": true,
-      "placeholder": "登录量潮课堂后复制账号令牌",
-      "placeholder_en": "Sign in to QuantTide Class and copy your account token",
-      "description": "以 Authorization: Bearer 形式提交。完成记录按令牌对应的学员身份记账，令牌里是谁就记到谁名下。"
+      "placeholder": "qtpat_ 开头的长期令牌",
+      "placeholder_en": "Long-lived token starting with qtpat_",
+      "description": "以 Authorization: Bearer 形式提交。登录账号中心后点「访问令牌」建令牌，明文只显示一次。学员归属由 learner_id 参数指定，不由令牌决定。"
     }
   ]
 }
