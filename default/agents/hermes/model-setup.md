@@ -51,3 +51,13 @@ Hermes 不静态维护模型清单：选择器拉 provider 的 `/v1/models`，�
 ```bash
 hermes --provider 591ll -m deepseek-v4-pro
 ```
+
+## MiniMax 官方（内置 `minimax-cn`）
+
+国内直连端点，走 Anthropic 兼容协议（`https://api.minimaxi.com/anthropic`），密钥环境变量 `MINIMAX_CN_API_KEY`（`sk-api-` 前缀）。未设为默认，用时显式指定：
+
+```bash
+hermes --provider minimax-cn -m MiniMax-M4
+```
+
+端点 `/v1/models` 仍列出 M2.7 / M2.5 / M2.1 / M2 等旧型号，但调用返回 404「no longer available」；可用的是 MiniMax-M4、MiniMax-M3.1-Flash、MiniMax-M3 三个。

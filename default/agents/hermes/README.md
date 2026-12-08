@@ -11,7 +11,7 @@
 ## 关键配置项
 
 - **默认模型**：`deepseek` / `deepseek-flash`（DeepSeek V4.1 Flash，读 `DEEPSEEK_API_KEY`）
-- **备用 provider**：zai（GLM 5.3 系列）、xiaomi（MiMo 2.6 系列）、591ll 星枢无极（自建插件，26 模型含 DeepSeek-V4-Pro）、kimi-coding 等，见 `model-setup.md`
+- **备用 provider**：zai（GLM 5.3 系列）、xiaomi（MiMo 2.6 系列）、591ll 星枢无极（自建插件，26 模型含 DeepSeek-V4-Pro）、MiniMax 官方（内置 `minimax-cn`，M4 / M3.1-Flash / M3）、kimi-coding 等，见 `model-setup.md`
 - **模型列表**：不静态维护，运行时拉 provider 的 `/v1/models` 并缓存 1 小时
 - **STT**：Groq（`GROQ_API_KEY`），`language: zh`
 - **审批**：`destructive_slash_confirm: false`；`agent.max_turns: 150`

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- hermes 接入 MiniMax 官方（内置 `minimax-cn`，端点 `https://api.minimaxi.com/anthropic`，密钥环境变量 `MINIMAX_CN_API_KEY`）；`hermes --provider minimax-cn -m MiniMax-M4` 实测通过，默认模型不变
+
 - zed 新增 MiniMax 官方 provider（`https://api.minimaxi.com/v1`，3 个可用模型 MiniMax-M4 / M3.1-Flash / M3，其余旧型号端点已下线）；pi 侧同名能力以 `minimax-official` 独立 provider 配置
 
 - hermes 新增 591ll 用户 provider 插件（`~/.hermes/plugins/model-providers/xingshu/`，base `https://mintel.591ll.com/ai/api/v1`，密钥环境变量 `XINGSHU_591LL_API_KEY`）；`hermes --provider 591ll -m deepseek-v4-pro` 实测通过，默认模型仍为 deepseek-flash
