@@ -1,42 +1,39 @@
 ---
 name: qtclass-learning
-description: 在量潮课堂查课程与播放器数据、看排期与任务、把做过的任务回写进学习档案。触发场景：用户提到量潮课堂、课程、课时、播放器、排期、任务、学员、完成记录。
+description: 在量潮课堂看课程与在招班级、报名班级、查自己的报名记录。触发场景：用户提到量潮课堂、课程、班级、招生、报名、报名记录。
 ---
 
-# 量潮课堂 · 课程与学习记录
+# 量潮课堂 · 课程与班级报名
 
-量潮课堂把两边的内容聚在一处：课程云出课程与播放器契约（教什么），学习云出排期、任务与完成记录（学了什么）。一条学习记录的单位是 **学员 × 任务**，没有验收标准字段——播放器契约里的 `criteria` 是课程云的验收口径，用来判断这一步算不算做完，不是回写参数。
+量潮课堂的连接器只做两件事：看内容（课程目录、班级招生状态）、办报名（报名班级、查自己的报名记录）。身份一律以身份云（qtcloud-auth）为准：报名记录的归属由服务端从令牌取，客户端不传身份字段。
+
+排期、任务、完成记录回写这条链路不在本连接器内——不要向用户承诺任务进度、学习档案或完成回写。
 
 ## 工具总览
 
 | 工具 | 用途 | 对应接口 | 关键返回 |
 |---|---|---|---|
-| `list_courses` | 课程目录 | `GET /courses` | `courses[].id / name / desc / status` |
-| `get_course_player` | 指定课程的播放器数据 | `GET /courses/{id}/player` | `pathSteps`、`segments`、每段 `criteria` |
-| `get_default_player` | 首个已发布课程的播放器数据 | `GET /player-data` | 同上 |
-| `list_schedules` / `get_schedule` | 排期（一次带回 `tasks`） | `GET /schedules`、`GET /schedules/{id}` | `id`、`title`、`tasks[]` |
-| `list_tasks` / `get_task` | 任务 | `GET /tasks`、`GET /tasks/{id}` | `id`、`title`、`description` |
-| `list_learners` / `get_learner` | 学员 | `GET /learners`、`GET /learners/{id}` | `user_id`、`schedule_id` |
-| `list_completions` / `get_completion` | 完成记录 | `GET /completions`、`GET /completions/{id}` | `learner_id`、`task_id`、`status` |
-| `submit_completion` | 建一条完成记录 | `POST /completions` | 含上游派发的记录 `id` |
-| `update_completion` | 改状态 | `PUT /completions/{id}` | 更新后的记录 |
+| `list_courses` | 课程目录 | `GET /courses` | `courses[]` 课程目录条目 |
+| `list_cohorts` | 班级招生列表 | `GET /cohorts` | `id`、`course`、`name`、`status`、`quota`、`window`/`start`、`apply` |
+| `get_me` | 当前登录人 | `GET /me` | 身份云账号信息（`sub`、`username`、`role` 等）；无效令牌 401 |
+| `enroll_cohort` | 报名一个班 | `POST /enroll` | `enrollment`（`cohortId`、`createdAt`）、`created`；重复报名 `created=false` 返回既有记录 |
+| `list_my_enrollments` | 我的报名记录 | `GET /enrollments` | `enrollments[]`（`cohortId`、`createdAt`） |
 
-写过的任务要改状态用 `update_completion`，不要再 `submit_completion` 一次。
+班级字段按班不同：`quota`、`window`、`start`、`apply`、`signup` 不是每班都有，以实际返回为准。`GET /content`（页面渲染载荷）与 `GET /admin/enrollments`（管理台视图，需 `role=admin`）不在连接器暴露。
 
 ## 推荐工作流
 
-1. `status` 为 `open` 的课才可学，`locked` 对应课程侧未发布，不要当成故障。
-2. 打开播放器数据后按 `pathSteps` 顺序讲给学员；每段带 `caption`（这步要做什么）与 `chapter`（所属课时）。
-3. 要回写时先 `get_schedule` 拿到该排期下的 `tasks`，确认用户说的是哪个任务；任务标题相近时把候选列出来让用户指。
-4. 确认学员：`list_learners` 里按 `user_id` 对，拿不准就问，不要猜。
-5. 回写调 `submit_completion`，传 `learner_id` 与 `task_id`，**`status` 必须显式传 `completed`** —— 省略时上游默认 `not_completed`。
-6. 回写成功后把记录 `id` 复述给用户。
+1. 查课程、查班级用 `list_courses`、`list_cohorts`；`status` 为 `recruiting` 才可报名。
+2. 用户要报名时先列在招班级让他确认是哪个——同课程不同期名相近，把候选摆出来让他指，不猜。
+3. 报名调 `enroll_cohort`，只传 `cohortId`；成功后把班级信息与 `created` 复述给用户。
+4. 查「我报过什么」用 `list_my_enrollments`；拿不准当前登录人先 `get_me`。
+5. 遇 401 按错误码给指引，不要合并成「登录失败」。
 
 ## 硬规则
 
-- 回写单位是学员 × 任务，没有 `criterion_id` 参数。播放器契约的 `criteria` 只用来说明验收口径；服务端也不做标准白名单，传了 `criterion_id` 会被忽略。
-- 上游不查重：同一个人同一个任务重复 `POST /completions` 会堆出多条记录。提交前先 `list_completions` 看有没有，有就改状态。
-- `status` 只能是 `completed` / `not_completed`，其他值上游返回 400。缺 `learner_id` 报 `learner_id is required`，缺 `task_id` 报 `task_id is required`。
-- 学员与令牌的关系：服务端不校验令牌、也不推导 `learner_id`。学员记录的 `user_id` 按设计应等于账号的 `sub`，所以填 `learner_id` 前先用 `list_learners` 找到 `user_id` 与本人一致的那条；对不上就问。但当前 `user_id` 是客户端自报的，这层核对只是习惯不是保险，别把“令牌会拦住我”当前提。
-- `/progress` 与 `/proposals` 两个上游端点已在学习云重构中移除，当前是死链，不要调用，也不要向用户承诺进度上报与立项。
-- 播放器里的过程判定（每步提示、分支选择）在客户端本地消费，不产生记录；只有任务完成才回写。
+- 报名单位是班级，只认服务端班级表的既有 id：`enroll_cohort` 只传 `cohortId`，缺了报 400 `cohortId required`，班级不存在报 404 `cohort not found`——id 不对就回候选列表重新选。
+- `status` 非 `recruiting` 一律拒（409 `cohort not open for enrollment`，带实际 `status`）：以服务端返回为准，不拿客户端看到的状态当依据。
+- 身份不自报：`get_me`、`enroll_cohort`、`list_my_enrollments` 只靠 `Authorization: Bearer` 头，请求体与查询参数里没有、也不许编造身份字段；归属由服务端从令牌 `sub` 取。
+- 报名幂等：同人同班重复报名不报错，`created=false` 返回既有记录——这不是失败，不要重试或改参数再报。
+- 令牌错误三码分开说：`token_revoked`（已撤销）、`token_expired`（已过期）→ 去账号中心「访问令牌」页重建令牌；`authorization required`（未带或无效）→ 先建令牌再试；502 `auth upstream unavailable` 是身份云故障，稍后重试。
+- 不承诺本连接器没有的能力：任务进度、学习档案、完成回写都不在当前接口里，向用户说清没有而不是编一个调用。

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- qtclass 连接器按 provider 重写后的现状重写（provider 2026-12-08 20:53 起为仓内自持内容服务，播放器/排期/任务/完成记录端点整体下线，现行路由 `/courses`、`/cohorts`、`/content`、`/me`、`/enroll`、`/enrollments`、`/admin/enrollments`）：工具表改为五条（查课程、查班级、看登录人、报名、查我的报名），认证口径反转为「provider 真的校验」（toolkit `pkg/identity` 回查 `/userinfo`，401 分 `token_revoked`/`token_expired`/`authorization required`、502 `auth upstream unavailable`），报名归属改由服务端从令牌 `sub` 取、幂等由服务端保证，`learner_id` 自报与重复回写两段论述作废；`GET /content`、`/admin/enrollments` 不暴露（最小权限）
+
 - 新增 `quanttide-tech/qtdata/mcp/`、`quanttide-tech/qtclass/mcp/`：两个产品接入 WorkBuddy 的连接器资产包（connector-meta.json、mcp.json、token-schema.json、icon.svg、skills/*/SKILL.md、README），工具清单按各自 provider 的实际路由写，按公开上线走 token 认证，鉴权落在待建的 MCP Server 上
 
 - qtdata 连接器认证口径落定：令牌由 qtcloud-auth 签发（与量潮课堂同一套账号，不独立签发），PAT `qtpat_` 已上线（provider v0.1.0-beta.4，`POST/GET /tokens`、`DELETE /tokens/{id}` 撤销即时生效）；`token-schema.json` 的 docUrl 指账号中心根域（深链 `/tokens` 直开 404），README 记明 `customer_id` 须由前置 MCP Server 按令牌覆盖

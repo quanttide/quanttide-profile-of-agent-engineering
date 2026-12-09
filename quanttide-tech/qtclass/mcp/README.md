@@ -8,30 +8,44 @@ qtclass 接入 WorkBuddy 的连接器资产包，按开放平台 MCP + `token` �
 | `mcp.json` | 远程 MCP 连接参数，`Authorization: Bearer ${QTCLASS_TOKEN}` 注入 |
 | `token-schema.json` | 用户填令牌的表单 |
 | `icon.svg` | 图标（占位，替换为正式标识） |
-| `skills/qtclass-learning/SKILL.md` | 教 Agent 查课程、开播放器、按任务回写，含六条硬规则 |
+| `skills/qtclass-learning/SKILL.md` | 教 Agent 查课程与班级、报名、查报名记录，含六条硬规则 |
+
+## 工具与后端
+
+provider 已重写为仓内自持内容服务（v0.1.0-beta.1 起，上游只有 qtcloud-auth；播放器、排期、任务、完成记录端点整体下线），工具按其现行路由写：
+
+| 工具 | 路由 | 说明 |
+|:--|:--|:--|
+| `list_courses` | `GET /courses` | 课程目录，仓内数据，公开 |
+| `list_cohorts` | `GET /cohorts` | 班级招生状态，仓内数据，公开 |
+| `get_me` | `GET /me` | 当前登录人，转发 qtcloud-auth `/userinfo` |
+| `enroll_cohort` | `POST /enroll` | 报名，幂等 |
+| `list_my_enrollments` | `GET /enrollments` | 当前登录人的报名记录 |
+
+`GET /content` 是页面渲染载荷、`GET /admin/enrollments` 是管理台视图（需 `role=admin`），都不在连接器暴露——公开连接器只申请业务所需最小权限。旧包里的完成回写（`learner_id` + `task_id` + `status`）随学习云端点一起下线，README 与 SKILL 里的归属核对、去重两段论述作废：报名归属现在由服务端从令牌 `sub` 取（`store.Enrollment.Subject`），幂等由服务端保证（同人同班 `created=false` 返回既有记录），都不再依赖客户端自觉。
 
 ## 认证
 
-`auth_mode` 取 `token`。令牌由 qtcloud-auth 签发，与量潮数据同一套账号；长期令牌（PAT）已上线（provider v0.1.0-beta.4，`qtpat_` 前缀，`POST/GET /tokens`、`DELETE /tokens/{id}` 撤销即时生效），申请入口是账号中心的「访问令牌」页。
+`auth_mode` 取 `token`。令牌由 qtcloud-auth 签发，申请入口是账号中心的「访问令牌」页（`https://lite.auth.cloud.quanttide.com/`，`qtpat_` 前缀长期令牌，撤销即时生效）。
 
-**qtclass 侧目前没有校验这一步。** `POST /completions` 等写路由只把 `Authorization` 原样转发给学习云（`internal/handler/proxy.go`），学习云的 `/completions`、`/learners` 等路由没有鉴权中间件；课程云的播放器契约也不需认证。未带令牌不报 401，带个乱写的字符串也一样写进去——`auth_mode: token` 眼下只是表单口径，不是安全边界。
+**provider 侧现在真的校验**——与早前「qtclass 侧没有校验」的口径相反，以 HEAD 代码为准（v0.1.1 起报名路由身份转 qtcloud-auth，HEAD 经 toolkit `pkg/identity` 统一回查 `/userinfo`）：
 
-公开上架前必须补真正的校验，落点二选一：qtclass provider 加中间件调 qtcloud-auth 的 `/userinfo`，或由前置 MCP Server 校验后再转发。当前只有 MCP Server 在建，按后者写。
+| HTTP | `error` | 含义 | 给用户的指引 |
+|:--|:--|:--|:--|
+| 401 | `authorization required` | 未带或无效 | 先去账号中心建令牌 |
+| 401 | `token_revoked` | 已撤销 | 重建令牌 |
+| 401 | `token_expired` | 已过期 | 重建令牌 |
+| 502 | `auth upstream unavailable` | 身份云故障，不放行 | 稍后重试 |
 
-`learner_id` 由请求参数指定，不从令牌推导——谁被记住只看这个字段。归属能对但不可靠：学员记录的 `user_id` 应当等于 auth 的 `sub`（客户端建学员时从 JWT 取 `sub` 写入），可 MCP Server 据此核对；但 `user_id` 在 toolkit 里只是可选字段，学习云不解释它、provider 也不校验，**当前归属由客户端自报**，所以这层核对只能当卫生习惯，不能当安全边界，待 provider 侧鉴权落地才对硬。
-
-回写单位是学员 × 任务。旧版按 `criterion_id` 记账、带标准白名单与幂等处理的 `CompletionProxy` 仍在代码里，但路由已切走（`cmd/server/main.go` 里 `_ = completionProxy`），实际生效的是学习云的 Completion 契约：`learner_id` + `task_id` + `status`，既不查重也不做标准校验。所以 SKILL 按当前生效的契约写，不按旧代理写。
-
-不选 `server-side` OAuth：qtclass 没有对外的 OAuth 授权端点，PAT 是现成可用的授权形态。
+`/courses`、`/cohorts`、`/content`、`/healthz` 是公开只读，不校验令牌。不选 `server-side` OAuth：qtclass 没有对外的 OAuth 授权端点，PAT 是现成可用的授权形态。
 
 ## 提交前待补
 
-- **MCP Server**：provider 是普通 HTTP JSON 接口，不是 MCP。需要一个在它前面的 MCP Server，把上表工具映射成 MCP 工具、每请求调一次 `/userinfo` 校验令牌（不缓存），并把 `learner_id` 按「`learner.user_id` == 令牌 `sub`」核实后覆盖，部署到 HTTPS 主机；
+- **MCP Server**：provider 是普通 HTTP JSON 接口，不是 MCP。需要一个协议适配层把上表五条路由映射成 MCP 工具、原样转发 `Authorization`（校验已在 provider 侧，MCP Server 不重复做、不缓存），部署到 HTTPS 主机；
 - **主机地址**：`mcp.json` 的 `url` 是占位，部署后填实际地址（远程 MCP 必须 HTTPS）；
+- **部署对齐**：HEAD 比 `provider/v0.1.2` 标签多两笔身份重构提交（toolkit `pkg/identity`、GOPRIVATE），上架前打新标签部署，核对线上错误码与本包口径一致；
 - **图标**：现为占位图，换成正式标识；
-- **重复回写**：学习云不查重，同人同任务再提一条就多一条记录。要幂等得在 MCP Server 侧做（先查再改），provider 不管；
-- **版本字段**：`version` 与 `minWorkbuddyVersion` 未填，定稿时补；
-- **死链确认**：`/progress`、`/proposals` 上游已断，SKILL 里已写明不可调用；若决定恢复，先修上游再改 SKILL，不要只改文档。
+- **版本字段**：`version` 与 `minWorkbuddyVersion` 未填，定稿时补。
 
 ## 提交路径
 
