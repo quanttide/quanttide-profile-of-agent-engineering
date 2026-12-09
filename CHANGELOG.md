@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- qtclass 连接器提交 WorkBuddy 开放平台审核（2026-12-09，连接器 ID `oc_2de4b298071d2543`，状态审核中）：包内补必填基础字段 `name`/`description` 与 `version`（首版 `0.1.0`，平台硬校验，占位符 URL 也过不了合法性校验）；`mcp.json` 的 url 按网关预定填 `https://api.quanttide.com/qtclass/mcp`（端点尚未部署，当前 404）；服务类目选「工具 - 预约/报名」（教育类目要资质材料）；自测对 token 型连接器可跳过；实际提交流程四步写进包内 README
+
 - qtclass 连接器按 provider 重写后的现状重写（provider 2026-12-08 20:53 起为仓内自持内容服务，播放器/排期/任务/完成记录端点整体下线，现行路由 `/courses`、`/cohorts`、`/content`、`/me`、`/enroll`、`/enrollments`、`/admin/enrollments`）：工具表改为五条（查课程、查班级、看登录人、报名、查我的报名），认证口径反转为「provider 真的校验」（toolkit `pkg/identity` 回查 `/userinfo`，401 分 `token_revoked`/`token_expired`/`authorization required`、502 `auth upstream unavailable`），报名归属改由服务端从令牌 `sub` 取、幂等由服务端保证，`learner_id` 自报与重复回写两段论述作废；`GET /content`、`/admin/enrollments` 不暴露（最小权限）
 
 - 新增 `quanttide-tech/qtdata/mcp/`、`quanttide-tech/qtclass/mcp/`：两个产品接入 WorkBuddy 的连接器资产包（connector-meta.json、mcp.json、token-schema.json、icon.svg、skills/*/SKILL.md、README），工具清单按各自 provider 的实际路由写，按公开上线走 token 认证，鉴权落在待建的 MCP Server 上

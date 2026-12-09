@@ -42,11 +42,11 @@ provider 已重写为仓内自持内容服务（v0.1.0-beta.1 起，上游只有
 ## 提交前待补
 
 - **MCP Server**：provider 是普通 HTTP JSON 接口，不是 MCP。需要一个协议适配层把上表五条路由映射成 MCP 工具、原样转发 `Authorization`（校验已在 provider 侧，MCP Server 不重复做、不缓存），部署到 HTTPS 主机；
-- **主机地址**：`mcp.json` 的 `url` 是占位，部署后填实际地址（远程 MCP 必须 HTTPS）；
+- **主机地址**：`mcp.json` 的 `url` 已按网关预定填 `https://api.quanttide.com/qtclass/mcp`（占位符过不了平台的 URL 合法性校验），该端点当前 404——MCP Server 部署上线前，审核与端侧连不上；
 - **部署对齐**：HEAD 比 `provider/v0.1.2` 标签多两笔身份重构提交（toolkit `pkg/identity`、GOPRIVATE），上架前打新标签部署，核对线上错误码与本包口径一致；
 - **图标**：现为占位图，换成正式标识；
 - **版本字段**：`version` 与 `minWorkbuddyVersion` 未填，定稿时补。
 
 ## 提交路径
 
-发布管理 → 连接器 → 目录打包提交审核 → 通过后转「待发布」→ 点发布上架 Connector 市场。上线后任何改动递增版本重新提审。审核口径约 7 个工作日，三道安全扫描。
+开放平台实测流程（2026-12-09，`open.workbuddy.cn`，发布管理 → 连接器 → 创建）：四步——配置连接器（上传 zip，平台开包解析，必填 `name`/`description`/`version`，URL 必须合法 http(s)）→ 连接自测（`token` 型跳过，页面明示「当前连接器无需联通自测」）→ 确认信息（补服务类目，1–5 个；教育类目要传资质材料，选「工具 - 预约/报名」无资质要求）→ 提交审核。审核口径约 7 个工作日，三道安全扫描；通过后转「待发布」，点发布才上架，上线后任何改动递增 `version` 重新提审。
